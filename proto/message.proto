@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package cursorpb;
+
+option go_package = "cursor2api/gen/cursorpb";
+
+message AvailableModelsResponse {
+  message AvailableModel {
+    string name = 1;
+    bool defaultOn = 2;
+    optional bool isLongContextOnly = 3;
+    optional bool isChatOnly = 4;
+  }
+  repeated AvailableModel models = 2;
+  repeated string modelNames = 1;
+}
+
+enum ClientSideToolV2 {
+  CLIENT_SIDE_TOOL_V2_UNSPECIFIED = 0;
+  CLIENT_SIDE_TOOL_V2_READ_SEMSEARCH_FILES = 1;
+  CLIENT_SIDE_TOOL_V2_RIPGREP_SEARCH = 3;
+  CLIENT_SIDE_TOOL_V2_READ_FILE = 5;
+  CLIENT_SIDE_TOOL_V2_LIST_DIR = 6;
+  CLIENT_SIDE_TOOL_V2_EDIT_FILE = 7;
+  CLIENT_SIDE_TOOL_V2_FILE_SEARCH = 8;
+  CLIENT_SIDE_TOOL_V2_SEMANTIC_SEARCH_FULL = 9;
+  CLIENT_SIDE_TOOL_V2_DELETE_FILE = 11;
+  CLIENT_SIDE_TOOL_V2_REAPPLY = 12;
+  CLIENT_SIDE_TOOL_V2_RUN_TERMINAL_COMMAND_V2 = 15;
+  CLIENT_SIDE_TOOL_V2_FETCH_RULES = 16;
+  CLIENT_SIDE_TOOL_V2_WEB_SEARCH = 18;
+  CLIENT_SIDE_TOOL_V2_MCP = 19;
+  CLIENT_SIDE_TOOL_V2_SEARCH_SYMBOLS = 23;
+  CLIENT_SIDE_TOOL_V2_GO_TO_DEFINITION = 31;
+  CLIENT_SIDE_TOOL_V2_GLOB_FILE_SEARCH = 42;
+}
+
+message ClientSideToolV2Call {
+  ClientSideToolV2 tool = 1;
+  string tool_call_id = 3;
+  string name = 9;
+  string raw_args = 10;
+}
+
+message ClientSideToolV2Result {
+  ClientSideToolV2 tool = 1;
+  string tool_call_id = 35;
+}
+
+message MessageSummary {
+  string content = 1;
+  string summaryId1 = 2;
+  string summaryId2 = 3;
+  string previousSummaryId = 4;
+}
+
+message MessageThinking {
+  string content = 1;
+}
+
+message StreamUnifiedChatWithToolsRequest {
+  message Request {
+    message Message {
+      message Image {
+        message Metadata {
+          int32 width = 1;
+          int32 height = 2;
+        }
+        bytes data = 1;
+        Metadata metadata = 2;
+      }
+      string content = 1;
+      int32 role = 2;
+      Image image = 10;
+      string messageId = 13;
+      string unknown29 = 29;
+      string summaryId = 32;
+      MessageSummary summary = 39;
+      MessageThinking thinking = 45;
+      int32 chatModeEnum = 47;
+    }
+    message Instruction {
+      string instruction = 1;
+    }
+    message Model {
+      string name = 1;
+      bytes empty = 4;
+    }
+    message CursorSetting {
+      message Unknown6 {
+        bytes unknown1 = 1;
+        bytes unknown2 = 2;
+      }
+      string name = 1;
+      bytes unknown3 = 3;
+      Unknown6 unknown6 = 6;
+      int32 unknown8 = 8;
+      int32 unknown9 = 9;
+    }
+    message Metadata {
+      string os = 1;
+      string arch = 2;
+      string version = 3;
+      string path = 4;
+      string timestamp = 5;
+    }
+    message MessageId {
+      string messageId = 1;
+      string summaryId = 2;
+      int32 role = 3;
+    }
+
+    repeated Message messages = 1;
+    int32 unknown2 = 2;
+    Instruction instruction = 3;
+    int32 unknown4 = 4;
+    Model model = 5;
+    repeated string wikiTool = 7;
+    string webTool = 8;
+    int32 unknown13 = 13;
+    CursorSetting cursorSetting = 15;
+    int32 unknown19 = 19;
+    int32 unknown22 = 22;
+    string conversationId = 23;
+    Metadata metadata = 26;
+    bool isAgentic = 27;
+    repeated ClientSideToolV2 supportedTools = 29;
+    repeated MessageId messageIds = 30;
+    int32 largeContext = 35;
+    int32 unknown38 = 38;
+  }
+
+  Request request = 1;
+}
+
+message BidiRequestId {
+  string request_id = 1;
+}
+
+message BidiAppendRequest {
+  string data = 1;
+  BidiRequestId request_id = 2;
+  int64 append_seqno = 3;
+}
+
+message BidiPollRequest {
+  BidiRequestId request_id = 1;
+  optional bool start_request = 2;
+}
+
+message BidiPollResponse {
+  int64 seqno = 1;
+  string data = 2;
+  optional bool eof = 3;
+}
+
+message StreamUnifiedChatWithToolsResponse {
+  string text = 1;
+  string server_bubble_id = 22;
+  string debugging_only_chat_prompt = 2;
+  int32 debugging_only_token_count = 3;
+
+  message Thinking {
+    string content = 1;
+  }
+  Thinking thinking = 25;
+
+  message ToolCallV2 {
+    ClientSideToolV2 tool = 1;
+    string tool_call_id = 3;
+    string name = 9;
+    string raw_args = 10;
+  }
+  ToolCallV2 tool_call_v2 = 36;
+
+  message ToolCallV1 {
+    string tool_call_id = 1;
+    string name = 2;
+    string arguments = 3;
+  }
+  ToolCallV1 tool_call = 13;
+}
